@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>まぎれウルフ</title>
+<meta name="claude:search" content="まぎれウルフは、1台のスマホを回して遊ぶワードウルフ型のパーティーゲームです。AIが毎回ちがう「似ているけど少しちがう」お題を作り、少数派のウルフを話し合いで探します。赤い画面にオオカミのイラスト、タイマーと投票つき。人狼・ワードウルフ系の会話ゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ef4a2f,#2a100c);--card:light-dark(#fff8ef,#3d1912);--ink:light-dark(#1b1416,#fff1e6);--sub:light-dark(#6b4a44,#e9b9a8);--acc:#ffd23f;--wolf:#1b1416;--line:light-dark(#f1d7c8,#5a2a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;font-weight:500;overflow-x:clip;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,.big{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:44px;color:#fff8ef}
+h2{font-size:26px;margin-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:end;gap:8px;padding:12px 4px 18px}
+.hero p{margin:8px 0 0;color:#ffe9dc;font-weight:800}
+.hero svg{width:116px;height:auto}.hero p{white-space:nowrap}
+.hero svg .w{stroke:#fff8ef;stroke-width:2}
+.card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+label,.lbl{display:block;font-weight:800;margin:14px 0 6px}
+label:first-child,.lbl:first-child{margin-top:0}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#2a100c);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;color:var(--ink);background:light-dark(#f4e2d6,#552519)}
+button.go{background:var(--wolf);color:#fff;font-size:19px;width:100%;min-height:58px;margin-top:14px}
+:root[data-theme=dark] button.go{background:var(--acc);color:#1b1416}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.go{background:var(--acc);color:#1b1416}}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button[disabled]{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips button{min-height:44px;padding:8px 14px}
+.chips button[aria-pressed=true]{background:var(--wolf);color:#fff}
+:root[data-theme=dark] .chips button[aria-pressed=true]{background:var(--acc);color:#1b1416}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button[aria-pressed=true]{background:var(--acc);color:#1b1416}}
+.players{display:grid;gap:8px}
+.players .row{flex-wrap:nowrap}
+.players input{flex:1}
+.players button{min-width:48px;padding:0}
+.step{display:flex;align-items:center;gap:10px}
+.step b{min-width:3.5em;text-align:center;font-size:20px}
+.step button{width:48px;padding:0;font-size:22px}
+.hint{color:var(--sub);font-size:14px;margin:6px 0 0}
+.center{text-align:center}
+.word{font-family:"Dela Gothic One",sans-serif;font-size:clamp(36px,11vw,60px);line-height:1.15;margin:18px 0;word-break:keep-all;overflow-wrap:anywhere}
+.timer{font-family:"Dela Gothic One",sans-serif;font-size:clamp(72px,26vw,120px);line-height:1;margin:16px 0;font-variant-numeric:tabular-nums}
+.timer.low{color:#ef4a2f}
+.vote{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.vote button{min-height:64px;border-radius:18px;font-size:17px}
+.res{font-size:30px;margin:6px 0 10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pair div{border-radius:16px;padding:12px;background:light-dark(#f8e8dd,#2a100c)}
+.pair small{display:block;color:var(--sub);font-weight:800}
+.pair strong{font-size:22px;font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.score{width:100%;border-collapse:collapse;margin-top:8px}
+.score td{padding:8px 4px;border-top:1px solid var(--line)}
+.score td:last-child{text-align:end;font-weight:800}
+.ai{display:inline-block;background:var(--acc);color:#1b1416;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.how li{margin-bottom:4px}
+footer{color:#ffe9dc;font-size:13px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div><h1>まぎれ<br>ウルフ</h1><p>ひとりだけ、お題がちがう。</p></div>
+  <svg viewBox="0 0 140 130" aria-label="カードのかげからのぞくオオカミ" role="img">
+    <rect x="62" y="34" width="70" height="90" rx="12" fill="#fff8ef" transform="rotate(10 97 79)"/>
+    <text x="97" y="88" font-size="30" text-anchor="middle" fill="#ef4a2f" font-family="Dela Gothic One" transform="rotate(10 97 79)">?</text>
+    <path d="M18 40 L30 6 L48 32 Z" fill="#1b1416"/><path d="M62 32 L82 6 L88 42 Z" fill="#1b1416"/>
+    <path class="w" d="M10 70 C10 40 30 26 54 26 C78 26 96 42 96 70 C96 82 86 96 74 102 L54 118 L34 102 C22 96 10 84 10 70 Z" fill="#1b1416"/>
+    <path d="M34 78 C40 92 68 92 74 78 L54 104 Z" fill="#fff8ef"/>
+    <ellipse cx="38" cy="62" rx="7" ry="8" fill="#ffd23f"/><ellipse cx="70" cy="62" rx="7" ry="8" fill="#ffd23f"/>
+    <circle cx="40" cy="63" r="3.4" fill="#1b1416"/><circle cx="72" cy="63" r="3.4" fill="#1b1416"/>
+    <ellipse cx="54" cy="84" rx="7" ry="5" fill="#1b1416"/>
+  </svg>
+</header>
+<div id="app" aria-live="polite"></div>
+<footer>1台のスマホを順番に回して遊びます（3〜10人）</footer>
+</main>
+
+<script>
+{
+// ===== お題パック（オフラインでも遊べる） =====
+const BANK={
+ "定番":[["犬","猫"],["海","プール"],["コーヒー","紅茶"],["映画館","水族館"],["電車","バス"],["夏休み","冬休み"],["ピアノ","ギター"],["サッカー","バスケ"],["朝ごはん","夜食"],["温泉","銭湯"],["遊園地","動物園"],["スマホ","タブレット"],["シャワー","お風呂"],["雨","雪"],["キャンプ","バーベキュー"],["鉛筆","ボールペン"],["カラオケ","ライブ"],["自転車","バイク"],["誕生日","クリスマス"],["枕","布団"]],
+ "食べもの":[["ラーメン","うどん"],["カレー","シチュー"],["寿司","刺身"],["たこ焼き","お好み焼き"],["ハンバーガー","サンドイッチ"],["ショートケーキ","チーズケーキ"],["焼肉","しゃぶしゃぶ"],["おにぎり","いなり寿司"],["餃子","シュウマイ"],["コーラ","サイダー"],["アイス","かき氷"],["食パン","メロンパン"],["みかん","オレンジ"],["から揚げ","とんかつ"],["そば","パスタ"],["ポテトチップス","ポップコーン"],["タピオカ","フルーツサンド"],["納豆","豆腐"],["牛丼","親子丼"],["チョコ","キャラメル"]],
+ "学校":[["体育祭","文化祭"],["修学旅行","遠足"],["給食","お弁当"],["数学","理科"],["卒業式","入学式"],["部活","委員会"],["テスト","宿題"],["黒板","ホワイトボード"],["図書室","保健室"],["夏期講習","塾"],["席替え","クラス替え"],["校長先生","担任の先生"],["上履き","体操服"],["プール開き","マラソン大会"],["放課後","昼休み"]],
+ "会社・バイト":[["飲み会","歓迎会"],["会議","打ち合わせ"],["残業","休日出勤"],["上司","先輩"],["給料日","ボーナス"],["テレワーク","出張"],["名刺","社員証"],["コンビニバイト","カフェバイト"],["月曜日","金曜日"],["面接","研修"],["有給休暇","夏季休暇"],["メール","チャット"],["満員電車","渋滞"],["朝礼","ミーティング"],["忘年会","新年会"]],
+ "おでかけ":[["京都","奈良"],["北海道","沖縄"],["新幹線","飛行機"],["ホテル","旅館"],["空港","駅"],["お土産","おみやげのお菓子"],["山登り","ハイキング"],["花火大会","夏祭り"],["ディズニー","ユニバ"],["ショッピングモール","デパート"],["カフェ","ファミレス"],["映画","ドラマ"],["美術館","博物館"],["初詣","お花見"],["スキー","スノーボード"]],
+ "冬・年末年始":[["こたつ","ホットカーペット"],["おでん","鍋"],["年越しそば","お雑煮"],["お年玉","ボーナス"],["大掃除","断捨離"],["紅白歌合戦","カウントダウン"],["雪だるま","かまくら"],["マフラー","手袋"],["カイロ","湯たんぽ"],["初日の出","初詣"],["おせち","お餅"],["クリスマスケーキ","ブッシュドノエル"],["サンタクロース","トナカイ"],["福袋","初売り"],["インフルエンザ","風邪"]],
+ "家・くらし":[["掃除機","ほうき"],["冷蔵庫","冷凍庫"],["洗濯","アイロン"],["カーテン","ブラインド"],["ソファ","ベッド"],["エアコン","扇風機"],["歯ブラシ","歯みがき粉"],["シャンプー","ボディソープ"],["スリッパ","サンダル"],["電子レンジ","オーブン"],["目覚まし時計","スマホのアラーム"],["ゴミ出し","資源回収"],["宅配便","郵便"],["引っ越し","模様替え"],["傘","レインコート"],["ドライヤー","ヘアアイロン"],["ベランダ","庭"],["ペットボトル","水筒"],["マスク","メガネ"],["コンビニ","スーパー"]],
+ "エンタメ・趣味":[["マンガ","アニメ"],["ゲーム","パズル"],["YouTube","テレビ"],["筋トレ","ヨガ"],["釣り","キャンプ"],["写真","動画"],["ボウリング","ビリヤード"],["将棋","オセロ"],["ダンス","カラオケ"],["推し活","ファンクラブ"],["ジグソーパズル","プラモデル"],["料理","お菓子作り"],["ランニング","ウォーキング"],["野球","ソフトボール"],["卓球","テニス"],["水泳","サーフィン"],["占い","おみくじ"],["ガチャ","くじ引き"],["映画のポップコーン","映画のパンフレット"],["サウナ","岩盤浴"]],
+ "友だち・恋愛":[["初デート","合コン"],["告白","プロポーズ"],["誕生日プレゼント","バレンタイン"],["グループLINE","個別LINE"],["ペアリング","おそろいのキーホルダー"],["遠距離恋愛","片思い"],["友だちの家","友だちとカフェ"],["記念日","誕生日"],["サプライズ","手紙"],["ドライブ","散歩"],["お泊まり会","パジャマパーティー"],["プリクラ","自撮り"],["ラブレター","年賀状"],["失恋","けんか"],["一目ぼれ","幼なじみ"]],
+ "ちょいムズ":[["正月","大晦日"],["朝日","夕日"],["鉛筆削り","消しゴム"],["月","太陽"],["地震","台風"],["醤油","ソース"],["砂糖","塩"],["ハサミ","カッター"],["鏡","窓"],["階段","エレベーター"],["信号","横断歩道"],["カレンダー","手帳"],["切手","はがき"],["絵本","図鑑"],["ろうそく","懐中電灯"],["お化け屋敷","ジェットコースター"],["ことわざ","四字熟語"],["拍手","握手"],["くしゃみ","しゃっくり"],["夢","思い出"]]
+};
+const CATS=Object.keys(BANK);
+const NG=/(死|殺|自殺|性的|セックス|エロ|裸|ドラッグ|麻薬|覚醒剤|差別|テロ|暴力|殴|血|ヌード|下着|アダルト)/;
+
+// ===== 状態 =====
+const st0={screen:"home",players:["プレイヤー1","プレイヤー2","プレイヤー3","プレイヤー4"],wolves:1,mins:3,mode:"ai",theme:"",cat:"定番",
+ round:null,scores:{},used:[]};
+let S;
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sample=null,aiQueue=[],aiBusy=false,aiMsg="",tick=null;
+
+function save(){try{localStorage.setItem("magire-settings",JSON.stringify({players:S.players,wolves:S.wolves,mins:S.mins,mode:S.mode,theme:S.theme,cat:S.cat}))}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ===== AIでお題を作る =====
+async function aiPairs(){
+  const theme=S.theme.trim()||"だれでも分かる身近なもの";
+  const avoid=S.used.slice(-30).join("、");
+  const prompt=`あなたは日本向けパーティーゲーム「ワードウルフ」のお題作家です。
+テーマ: 「${theme}」
+条件:
+- 日本の10代〜50代が全員知っている言葉だけ。固有の人名・実在の個人は使わない。
+- 2つの言葉は「似ているけど、話すと少しずつズレが出る」組み合わせ（例: うどん/ラーメン、体育祭/文化祭）。同じ意味・上位下位（例: 果物/りんご）はだめ。
+- 下品・暴力・差別・政治・宗教・病気をからかう内容は禁止。家族や学校でも遊べること。
+- 各言葉は12文字以内。
+- 次の言葉は最近使ったので避ける: ${avoid||"なし"}
+JSONだけを返す: {"pairs":[{"a":"多数派の言葉","b":"少数派の言葉","common":"2つの共通点を15文字以内"}]} を5組。`;
+  const r=await sample.json(prompt,{modelTier:"quick",cache:false});
+  const out=(r&&r.pairs||[]).filter(p=>p&&typeof p.a=="string"&&typeof p.b=="string"&&p.a&&p.b&&p.a!==p.b&&p.a.length<=14&&p.b.length<=14&&!NG.test(p.a+p.b+(p.common||"")));
+  return out.map(p=>({a:p.a.trim(),b:p.b.trim(),common:String(p.common||"").slice(0,24),ai:true}));
+}
+async function getPair(){
+  if(S.mode==="ai"&&sample){
+    if(!aiQueue.length){
+      aiBusy=true;render();
+      try{aiQueue=await aiPairs();aiMsg=""}
+      catch(e){aiMsg=e&&e.code==="rate_limited"?"AIが混み合っています。お題パックから出します。":"AIにつながらなかったので、お題パックから出します。"}
+      aiBusy=false;
+    }
+    if(aiQueue.length)return aiQueue.shift();
+  }
+  const list=S.mode==="ai"?Object.values(BANK).flat():BANK[S.cat];
+  const fresh=list.filter(p=>!S.used.includes(p[0]));
+  const p=(fresh.length?fresh:list)[Math.floor(Math.random()*(fresh.length?fresh:list).length)];
+  return Math.random()<.5?{a:p[0],b:p[1]}:{a:p[1],b:p[0]};
+}
+
+// ===== 進行 =====
+async function startRound(){
+  const names=S.players.map(s=>s.trim()).filter(Boolean);
+  if(names.length<3){render();return}
+  S.players=names;save();
+  const pair=await getPair();
+  S.used.push(pair.a,pair.b);S.used=S.used.slice(-60);
+  const wolves=shuffle(names.map((_,i)=>i)).slice(0,Math.min(S.wolves,names.length-2));
+  S.round={pair,wolves,idx:0,shown:false,end:0,left:S.mins*60,voted:null,guess:null};
+  names.forEach(n=>{if(!(n in S.scores))S.scores[n]=0});
+  go("reveal");
+}
+function go(s){S.screen=s;if(s!=="talk")stopTick();render();snap();window.scrollTo(0,0)}
+function stopTick(){if(tick){clearInterval(tick);tick=null}}
+function startTalk(){S.round.end=Date.now()+S.round.left*1000;go("talk");runTick()}
+function runTick(){stopTick();tick=setInterval(()=>{const r=S.round;if(!r||S.screen!=="talk")return stopTick();r.left=Math.max(0,Math.round((r.end-Date.now())/1000));const t=document.getElementById("t");if(t){t.textContent=fmt(r.left);t.classList.toggle("low",r.left<=10)}if(r.left<=0){stopTick();go("vote")}},250)}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function finish(win){
+  const r=S.round;r.win=win;
+  S.players.forEach((n,i)=>{const isW=r.wolves.includes(i);if(win==="wolf"&&isW)S.scores[n]+=3;if(win==="town"&&!isW)S.scores[n]+=1});
+  go("result");
+}
+
+// ===== 画面 =====
+function step(id,val,unit){return `<div class="step"><button data-a="dec" data-k="${id}" aria-label="へらす">−</button><b>${val}${unit}</b><button data-a="inc" data-k="${id}" aria-label="ふやす">＋</button></div>`}
+function render(){
+  const r=S.round;let h="";
+  if(S.screen==="home"){
+    const n=S.players.length;
+    h=`<section class="card">
+      <h2>あそびかた</h2>
+      <ol class="how"><li>スマホを回して、ひとりずつ自分のお題を見る</li><li>みんなお題について話す。ただし言葉そのものは言わない</li><li>ひとりだけ少しちがうお題の「ウルフ」を投票で当てる</li></ol>
+    </section>
+    <section class="card">
+      <span class="lbl">プレイヤー（${n}人）</span>
+      <div class="players">${S.players.map((p,i)=>`<div class="row"><input type="text" id="p${i}" value="${esc(p)}" maxlength="10" aria-label="プレイヤー${i+1}の名前"><button class="ghost" data-a="del" data-i="${i}" aria-label="${esc(p)}を消す" ${n<=3?"disabled":""}>×</button></div>`).join("")}</div>
+      <div class="row" style="margin-top:8px"><button data-a="add" ${n>=10?"disabled":""}>＋ 人をふやす</button></div>
+      <span class="lbl">ウルフの人数</span>${step("wolves",S.wolves,"人")}
+      <span class="lbl">話し合いの時間</span>${step("mins",S.mins,"分")}
+    </section>
+    <section class="card">
+      <span class="lbl">お題の出し方</span>
+      <div class="row chips"><button data-a="mode" data-v="ai" aria-pressed="${S.mode==="ai"}">${sample?"AIが毎回つくる":"おまかせ"}</button><button data-a="mode" data-v="pack" aria-pressed="${S.mode==="pack"}">お題パック</button></div>
+      ${S.mode==="ai"&&!sample?`<p class="hint">全ジャンル${Object.values(BANK).flat().length}組から、まだ出ていないお題をランダムに出します。お題はAIといっしょに作っています。</p>`:S.mode==="ai"?`
+        <label for="theme">テーマ（空でもOK）</label>
+        <input type="text" id="theme" value="${esc(S.theme)}" maxlength="30" placeholder="例: 会社の忘年会、高校の修学旅行、家族で年末">
+        <p class="hint">メンバーや場面に合わせて、AIがその場でお題を考えます。${sample?"<span class=ai>AI接続中</span>":""}</p>
+        
+      `:`<div class="row chips" style="margin-top:10px">${CATS.map(c=>`<button data-a="cat" data-v="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join("")}</div>`}
+      ${aiMsg?`<p class="hint">${esc(aiMsg)}</p>`:""}
+      <button class="go" data-a="start" ${aiBusy?"disabled":""}>${aiBusy?'<span class="spin"></span>AIがお題を考え中…':"ゲームをはじめる"}</button>
+    </section>
+    ${Object.keys(S.scores).length?scoreCard():""}`;
+  }
+  else if(S.screen==="reveal"){
+    const name=S.players[r.idx],last=r.idx===S.players.length-1;
+    h=r.shown?`<section class="card center">
+      <p class="hint">${esc(name)}さんのお題</p>
+      <div class="word">${esc(r.wolves.includes(r.idx)?r.pair.b:r.pair.a)}</div>
+      <p class="hint">覚えたら、画面をかくしてボタンを押してね。<br>自分がウルフかどうかは、まだ分かりません。</p>
+      <button class="go" data-a="hide">${last?"全員見た！話し合いへ":"かくして、次の人に渡す"}</button>
+    </section>`:`<section class="card center">
+      <p class="hint">${r.idx+1} / ${S.players.length}人目</p>
+      <div class="word">${esc(name)}さん</div>
+      <p>にスマホを渡してください。<br>ほかの人は画面を見ないでね。</p>
+      <button class="go" data-a="show">自分のお題を見る</button>
+    </section>`;
+  }
+  else if(S.screen==="talk"){
+    h=`<section class="card center">
+      <h2>話し合いタイム</h2>
+      <div class="timer${r.left<=10?" low":""}" id="t">${fmt(r.left)}</div>
+      <p class="hint">お題の言葉そのものは言わずに、特徴やエピソードを話そう。<br>だれのお題がズレているかな？</p>
+      <div class="row" style="justify-content:center;margin-top:12px"><button data-a="plus">＋30秒</button><button data-a="tovote">投票へ進む</button></div>
+    </section>`;
+  }
+  else if(S.screen==="vote"){
+    h=`<section class="card">
+      <h2>投票</h2>
+      <p>「せーの」で指をさして、いちばん多かった人を押してください。</p>
+      <div class="vote">${S.players.map((p,i)=>`<button data-a="vote" data-i="${i}">${esc(p)}</button>`).join("")}</div>
+    </section>`;
+  }
+  else if(S.screen==="guess"){
+    const v=S.players[r.voted];
+    h=`<section class="card center">
+      <p class="hint">${esc(v)}さんは…</p>
+      <div class="word">ウルフでした！</div>
+      <p>でも逆転チャンス。${esc(v)}さん、<b>みんなのお題</b>は何だったと思う？<br>声に出して答えてから、正解を確かめよう。</p>
+      ${r.guessShown?`<div class="pair"><div><small>みんなのお題</small><strong>${esc(r.pair.a)}</strong></div><div><small>ウルフのお題</small><strong>${esc(r.pair.b)}</strong></div></div>
+      <div class="row" style="justify-content:center"><button data-a="gok">当てた（ウルフ逆転）</button><button data-a="gng">はずれ</button></div>`
+      :`<button class="go" data-a="gshow">答えを見る</button>`}
+    </section>`;
+  }
+  else if(S.screen==="result"){
+    const wn=r.wolves.map(i=>S.players[i]).join("・");
+    h=`<section class="card center">
+      <div class="res big">${r.win==="wolf"?"ウルフの勝ち！":"みんなの勝ち！"}</div>
+      <p>ウルフは <b>${esc(wn)}</b> さんでした</p>
+      <div class="pair"><div><small>みんなのお題</small><strong>${esc(r.pair.a)}</strong></div><div><small>ウルフのお題</small><strong>${esc(r.pair.b)}</strong></div></div>
+      ${r.pair.ai?`<p class="hint"><span class="ai">AIのお題</span> 共通点: ${esc(r.pair.common||"")}</p>`:""}
+      <button class="go" data-a="start" ${aiBusy?"disabled":""}>${aiBusy?'<span class="spin"></span>AIがお題を考え中…':"同じメンバーで次のラウンド"}</button>
+      <button class="ghost" style="margin-top:10px;width:100%" data-a="home">設定にもどる</button>
+    </section>${scoreCard()}`;
+  }
+  app.innerHTML=h;
+}
+function scoreCard(){
+  const rows=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);
+  return `<section class="card"><span class="lbl">得点（みんなが勝つと市民+1、ウルフが勝つとウルフ+3）</span>
+  <table class="score">${rows.map(([n,s])=>`<tr><td>${esc(n)}</td><td>${s}点</td></tr>`).join("")}</table>
+  <button class="ghost" style="margin-top:10px" data-a="reset">得点をリセット</button></section>`;
+}
+
+// ===== 操作 =====
+app.addEventListener("input",e=>{
+  const t=e.target;
+  if(/^p\d+$/.test(t.id))S.players[+t.id.slice(1)]=t.value;
+  if(t.id==="theme"){S.theme=t.value;aiQueue=[]}
+  save();snap();
+});
+app.addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;
+  const a=b.dataset.a,r=S.round;
+  if(a==="add"){S.players.push("プレイヤー"+(S.players.length+1))}
+  else if(a==="del"){S.players.splice(+b.dataset.i,1)}
+  else if(a==="inc"||a==="dec"){const k=b.dataset.k,d=a==="inc"?1:-1;if(k==="wolves")S.wolves=Math.max(1,Math.min(2,S.wolves+d));else S.mins=Math.max(1,Math.min(10,S.mins+d))}
+  else if(a==="mode"){S.mode=b.dataset.v}
+  else if(a==="cat"){S.cat=b.dataset.v}
+  else if(a==="start"){return startRound()}
+  else if(a==="show"){r.shown=true}
+  else if(a==="hide"){r.shown=false;r.idx++;if(r.idx>=S.players.length)return startTalk()}
+  else if(a==="plus"){r.end+=30000;r.left+=30;return}
+  else if(a==="tovote"){return go("vote")}
+  else if(a==="vote"){r.voted=+b.dataset.i;return r.wolves.includes(r.voted)?go("guess"):finish("wolf")}
+  else if(a==="gshow"){r.guessShown=true}
+  else if(a==="gok"){return finish("wolf")}
+  else if(a==="gng"){return finish("town")}
+  else if(a==="home"){return go("home")}
+  else if(a==="reset"){S.scores={}}
+  save();render();snap();
+});
+
+function snap(){window.claude?.hot?.snapshot?.(()=>S)}
+function start(d){
+  let saved={};try{saved=JSON.parse(localStorage.getItem("magire-settings")||"{}")}catch(e){}
+  S=Object.assign({},st0,saved,d&&d.screen?d:{});
+  if(!Array.isArray(S.players)||S.players.length<3)S.players=st0.players.slice();
+  render();snap();
+  if(S.screen==="talk"&&S.round)runTick();
+  if(window.claude?.use){window.claude.use("sample").then(s=>{sample=s||false;if(S.screen==="home")render()}).catch(()=>{sample=false;render()})}
+  else{sample=false;render()}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
