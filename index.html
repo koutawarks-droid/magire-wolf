@@ -63,6 +63,8 @@ button[disabled]{opacity:.45}
 @keyframes s{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .how li{margin-bottom:4px}
+.word.long{font-size:clamp(28px,8.5vw,46px)}
+.pair strong.long{font-size:15px}
 footer{color:#ffe9dc;font-size:13px;text-align:center;margin-top:20px}
 </style>
 </head>
@@ -205,7 +207,7 @@ function render(){
     const name=S.players[r.idx],last=r.idx===S.players.length-1;
     h=r.shown?`<section class="card center">
       <p class="hint">${esc(name)}さんのお題</p>
-      <div class="word">${esc(r.wolves.includes(r.idx)?r.pair.b:r.pair.a)}</div>
+      ${(w=>`<div class="word${w.length>6?" long":""}">${esc(w)}</div>`)(r.wolves.includes(r.idx)?r.pair.b:r.pair.a)}
       <p class="hint">覚えたら、画面をかくしてボタンを押してね。<br>自分がウルフかどうかは、まだ分かりません。</p>
       <button class="go" data-a="hide">${last?"全員見た！話し合いへ":"かくして、次の人に渡す"}</button>
     </section>`:`<section class="card center">
@@ -236,7 +238,7 @@ function render(){
       <p class="hint">${esc(v)}さんは…</p>
       <div class="word">ウルフでした！</div>
       <p>でも逆転チャンス。${esc(v)}さん、<b>みんなのお題</b>は何だったと思う？<br>声に出して答えてから、正解を確かめよう。</p>
-      ${r.guessShown?`<div class="pair"><div><small>みんなのお題</small><strong>${esc(r.pair.a)}</strong></div><div><small>ウルフのお題</small><strong>${esc(r.pair.b)}</strong></div></div>
+      ${r.guessShown?`<div class="pair"><div><small>みんなのお題</small><strong${r.pair.a.length>6?' class="long"':""}>${esc(r.pair.a)}</strong></div><div><small>ウルフのお題</small><strong${r.pair.b.length>6?' class="long"':""}>${esc(r.pair.b)}</strong></div></div>
       <div class="row" style="justify-content:center"><button data-a="gok">当てた（ウルフ逆転）</button><button data-a="gng">はずれ</button></div>`
       :`<button class="go" data-a="gshow">答えを見る</button>`}
     </section>`;
@@ -246,7 +248,7 @@ function render(){
     h=`<section class="card center">
       <div class="res big">${r.win==="wolf"?"ウルフの勝ち！":"みんなの勝ち！"}</div>
       <p>ウルフは <b>${esc(wn)}</b> さんでした</p>
-      <div class="pair"><div><small>みんなのお題</small><strong>${esc(r.pair.a)}</strong></div><div><small>ウルフのお題</small><strong>${esc(r.pair.b)}</strong></div></div>
+      <div class="pair"><div><small>みんなのお題</small><strong${r.pair.a.length>6?' class="long"':""}>${esc(r.pair.a)}</strong></div><div><small>ウルフのお題</small><strong${r.pair.b.length>6?' class="long"':""}>${esc(r.pair.b)}</strong></div></div>
       ${r.pair.ai?`<p class="hint"><span class="ai">AIのお題</span> 共通点: ${esc(r.pair.common||"")}</p>`:""}
       <button class="go" data-a="start" ${aiBusy?"disabled":""}>${aiBusy?'<span class="spin"></span>AIがお題を考え中…':"同じメンバーで次のラウンド"}</button>
       <button class="ghost" style="margin-top:10px;width:100%" data-a="home">設定にもどる</button>
